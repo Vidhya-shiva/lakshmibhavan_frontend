@@ -18,7 +18,7 @@ const NewArrivals = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [quantities, setQuantities] = useState({});
   const scrollContainerRef = useRef(null);
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000/api';
   const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:5000';
   useEffect(() => {
     dispatch(fetchNewArrivals());
@@ -206,7 +206,7 @@ const getImageUrl = (imagePath) => {
 
   // uploads MUST come from production domain
   if (imagePath.startsWith("/uploads")) {
-    return `https://shreelakshmimithai.com${imagePath}`;
+    return `https://slbbsweets.com/${imagePath}`;
   }
 
   // fallback

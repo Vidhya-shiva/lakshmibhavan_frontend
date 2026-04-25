@@ -3,22 +3,19 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchAllProducts } from "../redux/slices/productSlice";
-import SearchBar from "../components/SearchBar"; // Add this import
+import SearchBar from "../components/SearchBar";
 
 const AllCategoriesPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { allProducts, loading } = useSelector(state => state.products);
+  const { products: allProducts, loading } = useSelector(state => state.products);
   const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true); // Add loading state for categories
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000"; // Use environment variable with fallback
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const API_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3020";
 
-  // Fetch all products and categories
   useEffect(() => {
-    // Fetch all products
     dispatch(fetchAllProducts());
     
-    // Fetch categories
     const fetchCategories = async () => {
       setCategoriesLoading(true);
       try {
@@ -30,7 +27,6 @@ const AllCategoriesPage = () => {
         setCategories(data);
       } catch (error) {
         console.error("Error fetching categories:", error);
-        // Fallback categories
         setCategories(["Silk", "Cotton", "Banarasi", "Kanjivaram", "Bridal"]);
       } finally {
         setCategoriesLoading(false);
@@ -38,7 +34,7 @@ const AllCategoriesPage = () => {
     };
     
     fetchCategories();
-  }, [dispatch, API_URL]); // Add API_URL to dependency array
+  }, [dispatch, API_URL]);
 
   const handleSearch = (query) => {
     navigate(`/search?q=${encodeURIComponent(query)}`);
@@ -52,7 +48,6 @@ const AllCategoriesPage = () => {
     }
   };
 
-  // Show loading state
   if (loading || categoriesLoading) {
     return (
       <div className="min-h-screen bg-[#fffdfc] py-12 flex items-center justify-center">
@@ -66,7 +61,6 @@ const AllCategoriesPage = () => {
       <div className="container mx-auto px-4">
         <h1 className="text-4xl font-bold text-center mb-8">All Categories</h1>
         
-        {/* Search Bar with suggestions */}
         <div className="mb-12 max-w-2xl mx-auto">
           <SearchBar 
             onSearch={handleSearch} 
@@ -76,7 +70,6 @@ const AllCategoriesPage = () => {
           />
         </div>
         
-        {/* Display categories */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((category, index) => {
             const categoryName = typeof category === 'object' ? category.name || category.title : category;
@@ -95,7 +88,6 @@ const AllCategoriesPage = () => {
           })}
         </div>
         
-        {/* Display some featured products */}
         <div className="mt-12">
           <h2 className="text-3xl font-bold text-center mb-8">Featured Products</h2>
           {allProducts.length === 0 ? (
@@ -117,7 +109,11 @@ const AllCategoriesPage = () => {
                     <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
                       {productImage ? (
                         <img 
-                          src={productImage.startsWith('http') ? productImage : `${API_URL}${productImage}`} 
+                          src={
+                            productImage.startsWith('data:image') ? productImage
+                            : productImage.startsWith('http') ? productImage
+                            : `${API_URL}/${productImage.replace(/^\//, '')}`
+                          }
                           alt={product.name} 
                           className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                           onError={(e) => {

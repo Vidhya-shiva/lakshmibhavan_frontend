@@ -4,6 +4,8 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { ChevronDown, X, Menu, User, ShoppingCart, LogOut } from "lucide-react";
 import { gsap } from "gsap";
 
+import logo from "../assets/logo.png";
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -13,7 +15,7 @@ const Navbar = () => {
   const [cartCount, setCartCount] = useState(0);
   const quoteRef = useRef(null);
   const dropdownTimer = useRef(null);
-  const userDropdownTimer = useRef(null); 
+  const userDropdownTimer = useRef(null);
   const navigate = useNavigate();
 
   const links = [
@@ -25,7 +27,7 @@ const Navbar = () => {
   ];
 
   const products = [
-  { name: "Signature Sweets", path: "/products/Signature-sweets" },
+    { name: "Signature Sweets", path: "/products/Signature-sweets" },
     { name: "Sweets", path: "/products/Sweets" },
     { name: "Savouries", path: "/products/Savouries" },
     { name: "Healthy Snacks", path: "/products/healthy-snacks" },
@@ -62,12 +64,12 @@ const Navbar = () => {
     };
 
     window.addEventListener('storage', handleStorageChange);
-    
+
     // Custom event for login/logout
     const handleAuthChange = () => {
       checkAuthStatus();
     };
-    
+
     window.addEventListener('authChange', handleAuthChange);
 
     return () => {
@@ -88,17 +90,17 @@ const Navbar = () => {
         setCartCount(0);
       }
     };
-    
+
     // Initial load
     updateCartCount();
-    
+
     // Listen for cart updates
     const handleCartUpdate = (event) => {
       updateCartCount();
     };
-    
+
     window.addEventListener('cartUpdated', handleCartUpdate);
-    
+
     // Cleanup
     return () => {
       window.removeEventListener('cartUpdated', handleCartUpdate);
@@ -165,10 +167,10 @@ const Navbar = () => {
     setIsLoggedIn(false);
     setUserData({ name: '', email: '' });
     setIsUserDropdownOpen(false);
-    
+
     // Dispatch event to update other components
     window.dispatchEvent(new Event('authChange'));
-    
+
     // Redirect to home page immediately
     navigate('/');
   };
@@ -195,12 +197,12 @@ const Navbar = () => {
               {/* Logo with Company Name */}
               <div className="flex items-center">
                 <NavLink to="/" className="flex items-center">
-                  <img 
-                    src="https://z-cdn-media.chatglm.cn/files/aac5adc0-dbaa-484f-8a54-f529d7ddd84e_pasted_image_1764323088435.png?auth_key=1864323137-113e660182c6409fbe00b598cc4f549f-0-7c73826d136133b0db86665508baa83e" 
-                    alt="Sri Lakshmi Bhavan Logo" 
-                    className="w-16 h-auto md:w-20 mr-2 md:mr-3" 
+                  <img
+                    src={logo}
+                    alt="Sri Lakshmi Bhavan Logo"
+                    className="w-16 h-auto md:w-20 mr-2 md:mr-3"
                   />
-                  <span className="text-lg md:text-2xl font-bold text-green-700">Sree Lakshmi Bhavan</span>
+                  <span className="text-lg md:text-2xl font-bold text-green-700">Shree Lakshmi Bhavan</span>
                 </NavLink>
               </div>
 
@@ -221,9 +223,8 @@ const Navbar = () => {
                         >
                           {link.name}
                           <ChevronDown
-                            className={`w-4 h-4 transition-transform ${
-                              isDropdownOpen ? "rotate-180" : ""
-                            }`}
+                            className={`w-4 h-4 transition-transform ${isDropdownOpen ? "rotate-180" : ""
+                              }`}
                           />
                         </button>
 
@@ -267,10 +268,9 @@ const Navbar = () => {
                         key={link.name}
                         to={link.path}
                         className={({ isActive }) =>
-                          `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${
-                            isActive
-                              ? "text-red-500 font-bold"
-                              : "text-green-700 hover:text-"
+                          `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${isActive
+                            ? "text-red-500 font-bold"
+                            : "text-green-700 hover:text-"
                           }`
                         }
                       >
@@ -327,7 +327,7 @@ const Navbar = () => {
                     )}
                   </div>
                 ) : (
-                  <button 
+                  <button
                     onClick={handleLoginClick}
                     className="p-2 text-gray-600 hover:text-green-700 hover:bg-green-700/10 rounded-full"
                   >
@@ -411,9 +411,8 @@ const Navbar = () => {
                       >
                         {link.name}
                         <ChevronDown
-                          className={`w-4 h-4 transition-transform ${
-                            isDropdownOpen ? "rotate-180" : ""
-                          }`}
+                          className={`w-4 h-4 transition-transform ${isDropdownOpen ? "rotate-180" : ""
+                            }`}
                         />
                       </button>
 
@@ -442,10 +441,9 @@ const Navbar = () => {
                       to={link.path}
                       onClick={() => setIsOpen(false)}
                       className={({ isActive }) =>
-                        `block px-4 py-2 text-sm font-medium rounded-lg ${
-                          isActive
-                            ? "text-green-700 font-bold bg-green-700/10"
-                            : "text-gray-700 hover:text-green-700 hover:bg-gray-50"
+                        `block px-4 py-2 text-sm font-medium rounded-lg ${isActive
+                          ? "text-green-700 font-bold bg-green-700/10"
+                          : "text-gray-700 hover:text-green-700 hover:bg-gray-50"
                         }`
                       }
                     >
@@ -459,7 +457,7 @@ const Navbar = () => {
               <div className="flex items-center justify-around pt-4 border-t">
                 {/* User icon navigates to auth page if not logged in */}
                 {!isLoggedIn && (
-                  <button 
+                  <button
                     onClick={handleLoginClick}
                     className="flex flex-col items-center justify-center text-gray-600 hover:text-green-700"
                   >

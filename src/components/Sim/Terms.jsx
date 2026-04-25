@@ -129,13 +129,13 @@ export default function PrivacyPolicy() {
           </p>
           <p>
             <strong>Email:</strong>{" "}
-            <a href="mailto:suryamurugan9993@gmail.com" className="text-orange-600 hover:underline">
-              suryamurugan9993@gmail.com
+            <a href="mailto:shreelakshmibhavan1@gmail.com" className="text-orange-600 hover:underline">
+              shreelakshmibhavan1@gmail.com
             </a>
             <br />
             <strong>Phone:</strong>{" "}
-            <a href="tel:+917598450999" className="text-orange-600 hover:underline">
-              +91 7598450999
+            <a href="tel:+917305701199" className="text-orange-600 hover:underline">
+              +91 7305701199
             </a>
           </p>
 

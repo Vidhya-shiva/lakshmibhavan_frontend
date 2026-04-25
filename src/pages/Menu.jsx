@@ -43,11 +43,13 @@ const Menu = ({
   };
 
   const getItemImage = (item) => {
-    if (item.multipleImages && item.multipleImages.length > 0) {
-      return item.multipleImages[0];
-    }
-    if (item.image) return item.image;
-    return null;
+    const raw =
+      item.multipleImages && item.multipleImages.length > 0
+        ? item.multipleImages[0]
+        : item.image || null;
+    if (!raw) return null;
+    if (raw.startsWith("data:image") || raw.startsWith("http")) return raw;
+    return `data:image/jpeg;base64,${raw}`;
   };
 
   return (

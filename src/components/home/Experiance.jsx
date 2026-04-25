@@ -20,7 +20,7 @@ const Experience = () => {
   const [isMobile, setIsMobile] = useState(false);
 
   // ✅ PRODUCTION ENV ONLY (NO localhost)
-  const MEDIA_BASE_URL = import.meta.env.VITE_API_BASE; // https://shreelakshmimithai.com
+  const MEDIA_BASE_URL = import.meta.env.VITE_API_BASE; // https://slbbsweets.com/
 
   /* =======================
      MOBILE DETECTION

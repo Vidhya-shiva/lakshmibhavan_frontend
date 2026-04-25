@@ -72,7 +72,15 @@ const MenuForm = ({
   // Use uploaded images from Redux
   useEffect(() => {
     if (uploadedImages.length > 0) {
-      setMultipleImages((prev) => [...prev, ...uploadedImages]);
+      setMultipleImages((prev) => {
+        const updated = [...prev, ...uploadedImages];
+        // Auto-set primary image from the first image if not already set
+        if (!formData.image && updated.length > 0) {
+          setFormData((fd) => ({ ...fd, image: updated[0] }));
+          setImagePreview(updated[0]);
+        }
+        return updated;
+      });
       dispatch(clearUploadedImages());
     }
   }, [uploadedImages, dispatch]);
@@ -224,7 +232,7 @@ const MenuForm = ({
 
   // Handle form submission - Modified to avoid payload size issues
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
 
     if (!validateForm()) {
       return;
@@ -233,10 +241,16 @@ const MenuForm = ({
     setIsSubmitting(true);
 
     try {
-      // Prepare data with multiple images (just URLs, not actual image data)
-      const submitData = {
+      // Prepare data with multiple images
+  const submitData = {
         ...formData,
-        multipleImages: multipleImages, // These should be URLs, not file objects
+        // Strip data URL prefix — store pure base64 strings in DB
+        image: formData.image
+          ? formData.image.replace(/^data:image\/\w+;base64,/, '')
+          : '',
+        multipleImages: multipleImages.map((img) =>
+          img.replace(/^data:image\/\w+;base64,/, '')
+        ),
         price: parseFloat(formData.price),
         stock: parseInt(formData.stock),
       };

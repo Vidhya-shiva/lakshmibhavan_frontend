@@ -43,7 +43,7 @@ const CartPage = () => {
 
     // Backend base URL (change in production)
     const BASE_URL =
-      import.meta.env.VITE_API_URL?.replace("/api", "") ||
+      import.meta.env.VITE_BACKEND_URL?.replace("/api", "") ||
       "http://localhost:5000";
 
     return `${BASE_URL}${image}`;

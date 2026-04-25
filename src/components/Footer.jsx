@@ -52,22 +52,21 @@ export default function Footer() {
               <div className="flex items-start space-x-3">
                 <MapPin className="text-white font-bold mt-1" size={18} />
                 <div className="text-white font-bold">
-                  <p>4/92A, Selliyamman Nagar</p>
-                  <p>Near Toll Plaza, Mettupatti</p>
-                  <p>Kattuveppilaipatti, Salem</p>
+                  <p>Near Toll Plaza, Mettupatti,</p>
+                  <p>Vazhapadi, Salem</p>
                   <p>Tamil Nadu - 636111</p>
                 </div>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="text-white font-bold" size={18} />
-                <a href="tel:7598450999" className="text-white font-bold hover:text-[#f4d289] transition-colors">
-                  7598450999
+                <a href="tel:7305701199" className="text-white font-bold hover:text-[#f4d289] transition-colors">
+                  7305701199
                 </a>
               </div>
               <div className="flex items-center space-x-3">
                 <Mail className="text-white font-bold" size={18} />
-                <a href="mailto:suryamurugan9993@gmail.com" className="text-white font-bold hover:text-[#f4d289] transition-colors">
-                  suryamurugan9993@gmail.com
+                <a href="mailto:shreelakshmibhavan1@gmail.com" className="text-white font-bold hover:text-[#f4d289] transition-colors">
+                  shreelakshmibhavan1@gmail.com
                 </a>
               </div>
               <div className="flex items-center space-x-3">

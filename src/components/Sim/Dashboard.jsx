@@ -53,7 +53,7 @@ const Dashboard = ({ onLogout }) => {
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [refreshing, setRefreshing] = useState(false);
 
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+  const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
   // Load user data and orders
   useEffect(() => {

@@ -23,6 +23,18 @@ const AdminProduct = () => {
     newArrivals 
   } = useSelector(state => state.products);
   
+  // FIX: use the same env var as everywhere else
+  const BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3020';
+
+  // Helper to resolve any image to a displayable src
+  const getImageSrc = (imagePath) => {
+    if (!imagePath) return null;
+    if (imagePath.startsWith('data:image')) return imagePath;
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) return imagePath;
+    if (imagePath.startsWith('/uploads')) return `https://slbbsweets.com/${imagePath}`;
+    return `${BASE_URL}/${imagePath.replace(/^\/+/, '')}`;
+  };
+
   // Form state
   const [formData, setFormData] = useState({
     category: '',
@@ -40,31 +52,26 @@ const AdminProduct = () => {
   const [imagePreview, setImagePreview] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [activeTab, setActiveTab] = useState('all'); // 'all' or 'newArrivals'
+  const [activeTab, setActiveTab] = useState('all');
 
-  // Fetch products on component mount
   useEffect(() => {
     dispatch(fetchAllProducts());
     dispatch(fetchNewArrivals());
   }, [dispatch]);
 
-  // Handle success/error
   useEffect(() => {
     if (success) {
       alert(isEditing ? '✅ Product updated successfully!' : '✅ Product added successfully!');
       resetForm();
-      // Refresh products list
       dispatch(fetchAllProducts());
       dispatch(fetchNewArrivals());
     }
-    
     if (error) {
       alert(`❌ Error: ${error}`);
       dispatch(clearError());
     }
   }, [success, error, dispatch, isEditing]);
 
-  // Reset form
   const resetForm = () => {
     setFormData({
       category: '',
@@ -85,7 +92,6 @@ const AdminProduct = () => {
     if (fileInput) fileInput.value = '';
   };
 
-  // Form handling
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -94,31 +100,24 @@ const AdminProduct = () => {
     }));
   };
 
-  // Image upload
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       if (file.size > 200 * 1024 * 1024) {
-        alert('Image size should be less than 2MB');
+        alert('Image size should be less than 200MB');
         return;
       }
-
       if (!file.type.startsWith('image/')) {
         alert('Please upload an image file');
         return;
       }
-
       setImageFile(file);
-      
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-      };
+      reader.onloadend = () => setImagePreview(reader.result);
       reader.readAsDataURL(file);
     }
   };
 
-  // Remove image
   const removeImage = () => {
     setImageFile(null);
     setImagePreview(null);
@@ -126,7 +125,6 @@ const AdminProduct = () => {
     if (fileInput) fileInput.value = '';
   };
 
-  // Edit product
   const handleEdit = (product) => {
     setIsEditing(true);
     setEditingId(product._id);
@@ -141,30 +139,24 @@ const AdminProduct = () => {
       rating: product.rating,
       isNewArrival: product.isNewArrival
     });
-    setImagePreview(`http://localhost:5000${product.image}`);
-    // Scroll to form
+    // FIX: use getImageSrc instead of hardcoded localhost:5000
+    setImagePreview(getImageSrc(product.image));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Delete product
   const handleDelete = (id) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       dispatch(deleteProduct(id));
     }
   };
 
-  // Form submission
   const handleSubmit = (e) => {
     e.preventDefault();
-    
     if (!formData.category || !formData.name || !formData.description || !formData.originalPrice) {
       alert('Please fill all required fields');
       return;
     }
-    
     const formDataToSend = new FormData();
-    
-    // Append all form fields
     Object.keys(formData).forEach(key => {
       if (key === 'hasOffer' || key === 'ratingEnabled' || key === 'isNewArrival') {
         formDataToSend.append(key, formData[key]);
@@ -176,15 +168,12 @@ const AdminProduct = () => {
         formDataToSend.append(key, formData[key]);
       }
     });
-    
-    // Append image file if exists
     if (imageFile) {
       formDataToSend.append('image', imageFile);
     } else if (!isEditing) {
       alert('Please upload an image');
       return;
     }
-    
     if (isEditing) {
       dispatch(updateProduct({ id: editingId, productData: formDataToSend }));
     } else {
@@ -192,7 +181,6 @@ const AdminProduct = () => {
     }
   };
 
-  // Calculate rounded values
   const calculateFinalPrice = () => {
     if (!formData.originalPrice || !formData.offerPercentage) return 0;
     return Math.round(parseFloat(formData.originalPrice) * (1 - parseFloat(formData.offerPercentage) / 100));
@@ -203,7 +191,6 @@ const AdminProduct = () => {
     return Math.round(parseFloat(formData.originalPrice) * parseFloat(formData.offerPercentage) / 100);
   };
 
-  // Categories for dropdown - UPDATED CATEGORY NAMES
   const categories = [
     { value: 'Signature Sweets', label: 'Signature Sweets' },
     { value: 'Sweets', label: 'Sweets' },
@@ -211,15 +198,12 @@ const AdminProduct = () => {
     { value: 'Healthy Snacks', label: 'Healthy Snacks' },
   ];
   
-  // Products to display based on active tab
   const displayProducts = activeTab === 'all' ? allProducts : newArrivals;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
-        {/* Header with Back Button and Title - Responsive */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center mb-6 sm:mb-8">
-          {/* Back Button - Responsive */}
           <button
             onClick={() => navigate('/admin')}
             className="flex items-center text-gray-600 hover:text-gray-800 transition-colors duration-300 mb-4 sm:mb-0 sm:mr-4"
@@ -227,8 +211,6 @@ const AdminProduct = () => {
             <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 mr-1 sm:mr-2" />
             <span className="text-sm sm:text-base font-medium">Back</span>
           </button>
-          
-          {/* Title - Responsive */}
           <div className="text-center sm:text-left flex-1">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">
               {isEditing ? 'Edit Product' : 'Add New Product'}
@@ -242,7 +224,6 @@ const AdminProduct = () => {
         <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8 sm:mb-10">
           <div className="p-4 sm:p-6 md:p-8">
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-              {/* Category Dropdown */}
               <div>
                 <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
                   Category <span className="text-red-500">*</span>
@@ -257,14 +238,11 @@ const AdminProduct = () => {
                 >
                   <option value="">Select a category</option>
                   {categories.map((category) => (
-                    <option key={category.value} value={category.value}>
-                      {category.label}
-                    </option>
+                    <option key={category.value} value={category.value}>{category.label}</option>
                   ))}
                 </select>
               </div>
 
-              {/* Product Name */}
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
                   Product Name <span className="text-red-500">*</span>
@@ -281,7 +259,6 @@ const AdminProduct = () => {
                 />
               </div>
 
-              {/* Description */}
               <div>
                 <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
                   Description <span className="text-red-500">*</span>
@@ -298,13 +275,10 @@ const AdminProduct = () => {
                 />
               </div>
 
-              {/* Image Upload */}
               <div>
                 <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-1">
                   Product Image {!isEditing && <span className="text-red-500">*</span>}
                 </label>
-                
-                {/* Image Upload Input */}
                 <div className="mt-2">
                   <label 
                     htmlFor="imageUpload" 
@@ -330,13 +304,13 @@ const AdminProduct = () => {
                   />
                 </div>
 
-                {/* Image Preview */}
                 {imagePreview && (
                   <div className="mt-4 relative">
                     <img 
-                      src={imagePreview} 
+                      src={imagePreview}
                       alt="Preview" 
                       className="w-full h-48 sm:h-64 object-contain rounded-lg border-2 border-gray-300 bg-gray-50"
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.style.display = 'none'; }}
                     />
                     <button
                       type="button"
@@ -349,13 +323,11 @@ const AdminProduct = () => {
                     </button>
                   </div>
                 )}
-                
                 <p className="mt-1 text-xs text-gray-500">
                   {isEditing ? 'Upload new image to replace current one' : 'Upload a product image (Required)'}
                 </p>
               </div>
 
-              {/* Original Price */}
               <div>
                 <label htmlFor="originalPrice" className="block text-sm font-medium text-gray-700 mb-1">
                   Original Price (₹) <span className="text-red-500">*</span>
@@ -375,7 +347,6 @@ const AdminProduct = () => {
                 <p className="mt-1 text-xs text-gray-500">Enter the original price before discount (MRP)</p>
               </div>
 
-              {/* Offer Checkbox */}
               <div className="flex items-start">
                 <div className="flex items-center h-5">
                   <input
@@ -388,14 +359,11 @@ const AdminProduct = () => {
                   />
                 </div>
                 <div className="ml-3 text-sm">
-                  <label htmlFor="hasOffer" className="font-medium text-gray-700">
-                    This product has an offer
-                  </label>
+                  <label htmlFor="hasOffer" className="font-medium text-gray-700">This product has an offer</label>
                   <p className="text-gray-500">Enable this to show discount percentage</p>
                 </div>
               </div>
 
-              {/* Offer Percentage */}
               {formData.hasOffer && (
                 <div className="transition-all duration-300 ease-in-out">
                   <label htmlFor="offerPercentage" className="block text-sm font-medium text-gray-700 mb-1">
@@ -420,42 +388,27 @@ const AdminProduct = () => {
                       <span className="font-semibold text-gray-800">₹{parseFloat(formData.originalPrice).toFixed(2)}</span>
                       <br />
                       <span className="text-gray-600">Final Price: </span>
-                      <span className="font-semibold text-green-600">
-                        ₹{calculateFinalPrice()}
-                      </span>
-                      <span className="ml-2 text-xs text-green-600 font-medium">
-                        (Save ₹{calculateSavings()})
-                      </span>
+                      <span className="font-semibold text-green-600">₹{calculateFinalPrice()}</span>
+                      <span className="ml-2 text-xs text-green-600 font-medium">(Save ₹{calculateSavings()})</span>
                     </p>
                   )}
                 </div>
               )}
 
-              {/* Rating Controls */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Rating
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Rating</label>
                 <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, ratingEnabled: true }))}
-                    className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${
-                      formData.ratingEnabled
-                        ? 'bg-green-500 text-white'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
+                    className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${formData.ratingEnabled ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
                   >
                     Enable
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, ratingEnabled: false }))}
-                    className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${
-                      !formData.ratingEnabled
-                        ? 'bg-red-500 text-white'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
+                    className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${!formData.ratingEnabled ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
                   >
                     Disable
                   </button>
@@ -467,7 +420,6 @@ const AdminProduct = () => {
                 </div>
               </div>
 
-              {/* Star Rating Selection */}
               {formData.ratingEnabled && (
                 <div className="transition-all duration-300 ease-in-out">
                   <label htmlFor="rating" className="block text-sm font-medium text-gray-700 mb-1">
@@ -491,7 +443,6 @@ const AdminProduct = () => {
                 </div>
               )}
 
-              {/* New Arrivals Checkbox */}
               <div className="flex items-start">
                 <div className="flex items-center h-5">
                   <input
@@ -504,14 +455,11 @@ const AdminProduct = () => {
                   />
                 </div>
                 <div className="ml-3 text-sm">
-                  <label htmlFor="isNewArrival" className="font-medium text-gray-700">
-                    Show on New Arrivals Page
-                  </label>
+                  <label htmlFor="isNewArrival" className="font-medium text-gray-700">Show on New Arrivals Page</label>
                   <p className="text-gray-500">This product will appear in the New Arrivals section on homepage</p>
                 </div>
               </div>
 
-              {/* Submit and Cancel Buttons */}
               <div className="pt-4 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
                 <button
                   type="submit"
@@ -520,7 +468,6 @@ const AdminProduct = () => {
                 >
                   {loading ? (isEditing ? 'Updating Product...' : 'Adding Product...') : (isEditing ? 'Update Product' : 'Add Product')}
                 </button>
-                
                 {isEditing && (
                   <button
                     type="button"
@@ -540,55 +487,32 @@ const AdminProduct = () => {
           <div className="p-4 sm:p-6 md:p-8">
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-4 sm:space-y-0">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Manage Products</h2>
-              
-              {/* Tabs - Responsive */}
               <div className="flex space-x-2">
                 <button
                   onClick={() => setActiveTab('all')}
-                  className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${
-                    activeTab === 'all'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
+                  className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${activeTab === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
                 >
                   All Products
                 </button>
                 <button
                   onClick={() => setActiveTab('newArrivals')}
-                  className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${
-                    activeTab === 'newArrivals'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
+                  className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition text-sm sm:text-base ${activeTab === 'newArrivals' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
                 >
                   New Arrivals
                 </button>
               </div>
             </div>
 
-            {/* Products Table - Responsive */}
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Image
-                    </th>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Name
-                    </th>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Category
-                    </th>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Price
-                    </th>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th scope="col" className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -597,10 +521,15 @@ const AdminProduct = () => {
                       <tr key={product._id} className="hover:bg-gray-50">
                         <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                           <div className="flex-shrink-0 h-12 w-12 sm:h-16 sm:w-16">
+                            {/* FIX: use getImageSrc instead of hardcoded localhost:5000 */}
                             <img 
-                              className="h-12 w-12 sm:h-16 sm:w-16 rounded-md object-cover" 
-                              src={`http://localhost:5000${product.image}`} 
-                              alt={product.name} 
+                              className="h-12 w-12 sm:h-16 sm:w-16 rounded-md object-cover"
+                              src={getImageSrc(product.image)}
+                              alt={product.name}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = 'https://via.placeholder.com/64?text=No+Img';
+                              }}
                             />
                           </div>
                         </td>
@@ -625,14 +554,10 @@ const AdminProduct = () => {
                         <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                           <div className="flex flex-col space-y-1">
                             {product.isNewArrival && (
-                              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                New Arrival
-                              </span>
+                              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">New Arrival</span>
                             )}
                             {product.hasOffer && (
-                              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                {product.offerPercentage}% OFF
-                              </span>
+                              <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">{product.offerPercentage}% OFF</span>
                             )}
                           </div>
                         </td>
@@ -656,9 +581,7 @@ const AdminProduct = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="6" className="px-4 sm:px-6 py-4 text-center text-sm text-gray-500">
-                        No products found
-                      </td>
+                      <td colSpan="6" className="px-4 sm:px-6 py-4 text-center text-sm text-gray-500">No products found</td>
                     </tr>
                   )}
                 </tbody>

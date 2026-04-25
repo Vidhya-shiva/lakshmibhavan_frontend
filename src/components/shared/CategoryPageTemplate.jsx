@@ -15,7 +15,9 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
   const [hoveredCard, setHoveredCard] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const productRefs = useRef({});
-  const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:5000";
+  // FIX: was VITE_BASE_URL (undefined) — must match the env var used everywhere else
+  const BASE_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3020";
+
   useEffect(() => {
     dispatch(fetchProductsByCategory(categoryName));
   }, [dispatch, categoryName]);
@@ -23,23 +25,27 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
   useEffect(() => {
     setAllProducts(categoryProducts);
   }, [categoryProducts]);
+
+  // FIX: added base64 support; unified env var; fixed double-slash on relative paths
   const getImageUrl = (imagePath) => {
     if (!imagePath) return "/placeholder-image.jpg";
 
-    // already absolute
-    if (imagePath.startsWith("http")) {
-      return imagePath;
-    }
+    // base64 data URL — use as-is
+    if (imagePath.startsWith("data:image")) return imagePath;
 
-    // production uploads
+    // already absolute URL
+    if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) return imagePath;
+
+    // production uploads path
     if (imagePath.startsWith("/uploads")) {
-      return `https://shreelakshmimithai.com${imagePath}`;
+      return `https://slbbsweets.com/${imagePath}`;
     }
 
-    // fallback
+    // relative path from server — strip leading slash to avoid double-slash
     const cleanPath = imagePath.replace(/^\/+/, "");
     return `${BASE_URL}/${cleanPath}`;
   };
+
   // Handle navigation from BestSelling component
   useEffect(() => {
     console.log("=== CATEGORY PAGE LOADED ===");
@@ -73,10 +79,8 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
 
       if (product) {
         console.log("🎉 Opening modal for product:", product.name);
-        // Open modal for the selected product
         setSelectedProduct(product);
 
-        // Scroll to the product in the grid after a short delay
         setTimeout(() => {
           const productId = product._id || product.id;
           const productElement = productRefs.current[productId];
@@ -86,7 +90,6 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
               behavior: 'smooth',
               block: 'center'
             });
-            // Highlight the product briefly
             setHoveredCard(productId);
             setTimeout(() => setHoveredCard(null), 2000);
           }
@@ -96,7 +99,6 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
         console.log("Available products:", allProducts.map(p => ({ id: p._id || p.id, name: p.name })));
       }
 
-      // Clear the navigation state
       window.history.replaceState({}, document.title);
     }
   }, [location.state, allProducts, categoryName]);
@@ -119,7 +121,6 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
     setSelectedProduct(null);
   };
 
-  // Function to render stars based on rating
   const renderStars = (rating) => {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
@@ -192,9 +193,8 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                   onClick={() => handleProductClick(product)}
                   className="group relative cursor-pointer"
                 >
-                  {/* Image Container with Border */}
+                  {/* Image Container */}
                   <div className="relative overflow-hidden bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-all duration-300">
-                    {/* Highlight ring for navigated product */}
                     {hoveredCard === productId && location.state?.scrollToProduct && (
                       <div className="absolute inset-0 rounded-lg ring-4 ring-[#15803d] ring-opacity-50 animate-pulse z-10 pointer-events-none"></div>
                     )}
@@ -202,25 +202,21 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                     {/* Product Image */}
                     <div className="relative h-48 md:h-56 overflow-hidden bg-gray-50 rounded-lg">
                       <motion.img
-                        src={getImageUrl(product.image)}
+                        src={getImageUrl(product.image || product.imageUrl)}
                         alt={product.name}
                         className="w-full h-full object-cover"
                         animate={{ scale: hoveredCard === productId ? 1.05 : 1 }}
                         transition={{ duration: 0.6 }}
                         onError={(e) => {
+                          e.currentTarget.onerror = null;
                           e.currentTarget.src = "/placeholder-image.jpg";
                         }}
                       />
-                      {/* Hover Overlay */}
                       <motion.div
                         initial={{ opacity: 0 }}
-                        animate={{
-                          opacity: hoveredCard === productId ? 1 : 0,
-                        }}
+                        animate={{ opacity: hoveredCard === productId ? 1 : 0 }}
                         className="absolute inset-0 bg-black/10"
-                      ></motion.div>
-
-                      {/* Hover Effect Border */}
+                      />
                       <motion.div
                         className="absolute inset-0 rounded-lg pointer-events-none"
                         animate={{
@@ -230,23 +226,18 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                               : "inset 0 0 0 0px rgba(127, 41, 41, 0)",
                         }}
                         transition={{ duration: 0.3 }}
-                      ></motion.div>
+                      />
                     </div>
                   </div>
 
-                  {/* Product Info - Outside Image */}
+                  {/* Product Info */}
                   <div className="mt-2 text-center">
-                    {/* Category Label */}
                     <p className="text-[10px] md:text-xs text-gray-500 mb-1">
                       {product.category}
                     </p>
-
-                    {/* Product Name */}
                     <h3 className="text-xs md:text-sm font-medium text-gray-900 mb-2 line-clamp-2 min-h-[2.5rem] group-hover:text-[#15803d] transition-colors duration-300">
                       {product.name}
                     </h3>
-
-                    {/* Price Section */}
                     <div className="flex flex-col items-center justify-center gap-1">
                       {product.hasOffer && product.originalPrice && product.originalPrice > product.price ? (
                         <>
@@ -268,16 +259,10 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                         </span>
                       )}
                     </div>
-
-                    {/* Ratings - Only show if ratingEnabled */}
                     {product.ratingEnabled !== false && product.rating > 0 && (
                       <div className="flex justify-center items-center gap-1 text-xs mt-1">
-                        <div className="flex">
-                          {renderStars(product.rating)}
-                        </div>
-                        <span className="text-gray-500 text-[10px]">
-                          ({product.reviews || 14})
-                        </span>
+                        <div className="flex">{renderStars(product.rating)}</div>
+                        <span className="text-gray-500 text-[10px]">({product.reviews || 14})</span>
                       </div>
                     )}
                   </div>
@@ -291,8 +276,8 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
         {allProducts.length === 0 && (
           <div className="text-center py-16">
             <div className="text-gray-400 mb-6">
-              <svg className="w-24 h-24 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              <svg className="w-24 h-24 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <h3 className="text-2xl font-semibold text-gray-700 mb-3">No products found</h3>
@@ -314,26 +299,23 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
               className="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
             >
               <div className="p-6">
-                {/* Modal Header with Back and Close buttons */}
                 <div className="flex justify-between items-center mb-4">
                   <button
                     onClick={closeModal}
                     className="flex items-center text-gray-600 hover:text-[#15803d]"
                   >
-                    <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     Back to all {categoryName} Products
                   </button>
-
-                  {/* Cancel (X) Button */}
                   <button
                     onClick={closeModal}
                     className="text-gray-500 hover:text-gray-700 rounded-full p-1 hover:bg-gray-100 transition-colors"
                     aria-label="Close"
                   >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
                 </div>
@@ -343,10 +325,11 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                   <div className="md:w-1/2">
                     <div className="bg-gray-100 rounded-lg overflow-hidden">
                       <img
-                        src={getImageUrl(selectedProduct.image)}
+                        src={getImageUrl(selectedProduct.image || selectedProduct.imageUrl)}
                         alt={selectedProduct.name}
                         className="w-full h-full object-cover"
                         onError={(e) => {
+                          e.currentTarget.onerror = null;
                           e.currentTarget.src = "/placeholder-image.jpg";
                         }}
                       />
@@ -358,30 +341,20 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">{selectedProduct.name}</h2>
                     <p className="text-gray-600 mb-4">{selectedProduct.category}</p>
 
-                    {/* Price Section */}
                     <div className="mb-6">
                       {selectedProduct.hasOffer && selectedProduct.originalPrice && selectedProduct.originalPrice > selectedProduct.price ? (
                         <>
                           <div className="flex items-center gap-3 mb-2">
-                            <span className="text-2xl font-bold text-[#15803d]">
-                              ₹{Math.round(selectedProduct.price)}
-                            </span>
-                            <span className="text-lg text-gray-400 line-through">
-                              ₹{Math.round(selectedProduct.originalPrice)}
-                            </span>
+                            <span className="text-2xl font-bold text-[#15803d]">₹{Math.round(selectedProduct.price)}</span>
+                            <span className="text-lg text-gray-400 line-through">₹{Math.round(selectedProduct.originalPrice)}</span>
                           </div>
-                          <span className="text-sm font-medium text-green-600">
-                            {selectedProduct.offerPercentage}% OFF
-                          </span>
+                          <span className="text-sm font-medium text-green-600">{selectedProduct.offerPercentage}% OFF</span>
                         </>
                       ) : (
-                        <span className="text-2xl font-bold text-gray-900">
-                          ₹{Math.round(selectedProduct.price)}
-                        </span>
+                        <span className="text-2xl font-bold text-gray-900">₹{Math.round(selectedProduct.price)}</span>
                       )}
                     </div>
 
-                    {/* Description */}
                     <div className="mb-6">
                       <h3 className="text-lg font-semibold text-gray-800 mb-2">Description</h3>
                       <p className="text-gray-600">
@@ -389,37 +362,25 @@ const CategoryPageTemplate = ({ categoryName, routePrefix }) => {
                       </p>
                     </div>
 
-                    {/* Ratings */}
                     {selectedProduct.ratingEnabled !== false && selectedProduct.rating > 0 && (
                       <div className="mb-6">
                         <h3 className="text-lg font-semibold text-gray-800 mb-2">Customer Reviews</h3>
                         <div className="flex items-center gap-2">
-                          <div className="flex">
-                            {renderStars(selectedProduct.rating)}
-                          </div>
-                          <span className="text-gray-500 text-sm">
-                            ({selectedProduct.reviews || 14} reviews)
-                          </span>
+                          <div className="flex">{renderStars(selectedProduct.rating)}</div>
+                          <span className="text-gray-500 text-sm">({selectedProduct.reviews || 14} reviews)</span>
                         </div>
                       </div>
                     )}
 
-                    {/* Action Buttons */}
                     <div className="flex flex-col sm:flex-row gap-4">
                       <button
-                        onClick={() => {
-                          handleAddToCart(selectedProduct);
-                          closeModal();
-                        }}
+                        onClick={() => { handleAddToCart(selectedProduct); closeModal(); }}
                         className="flex-1 bg-white border-2 border-[#15803d] text-[#15803d] py-3 px-6 rounded-lg font-medium hover:bg-[#15803d] hover:text-white transition-colors duration-300"
                       >
                         Add to Cart
                       </button>
                       <button
-                        onClick={() => {
-                          handleBuyNow(selectedProduct);
-                          closeModal();
-                        }}
+                        onClick={() => { handleBuyNow(selectedProduct); closeModal(); }}
                         className="flex-1 bg-[#15803d] text-white py-3 px-6 rounded-lg font-medium hover:bg-[#8a3131] transition-colors duration-300"
                       >
                         Buy Now

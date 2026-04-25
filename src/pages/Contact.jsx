@@ -11,7 +11,7 @@ export default function Contact() {
 
   // WhatsApp Integration
   const handleWhatsApp = () => {
-    const whatsappNumber = "7598450999"; // your number
+    const whatsappNumber = "7305701199"; // your number
     const text =
       `Hello, my name is ${name || "N/A"}.\n` +
       `Email: ${email || "N/A"}\n` + // Added email to message
@@ -64,10 +64,9 @@ export default function Contact() {
                 Main Office
               </h3>
               <p className="leading-relaxed text-gray-600">
-                Building No/Flat No: 4/92A <br />
-                Road/Street: Selliyamman Nagar, Near Toll Plaza, Mettupatti <br />
-                Nearby Landmark: Seshanchavadi Sub Post Office <br />
-                City/Town/Village: Kattuveppilaipatti <br />
+                Road/Street:Near Toll Plaza,<br />
+                Nearby Landmark: Mettupatti Post Office <br />
+                City/Town/Village: Vazhapadi <br />
                 District: Salem <br />
                 State: Tamil Nadu <br />
                 PIN Code: 636111
@@ -78,14 +77,14 @@ export default function Contact() {
               <h3 className="text-xl font-semibold text-green-700 mb-2">
                 Call Us / WhatsApp
               </h3>
-              <p className="text-lg font-medium text-gray-800">7598450999</p>
+              <p className="text-lg font-medium text-gray-800">7305701199</p>
             </div>
 
             <div>
               <h3 className="text-xl font-semibold text-green-700 mb-2">
                 Email
               </h3>
-              <p className="text-gray-800">suryamurugan9993@gmail.com</p>
+              <p className="text-gray-800">shreelakshmibhavan1@gmail.com</p>
             </div>
 
             <div>
@@ -140,7 +139,7 @@ export default function Contact() {
               </label>
               <input
                 type="tel"
-                placeholder="7598450999"
+                placeholder="7305701199"
                 onChange={(e) => setPhone(e.target.value)}
                 className="w-full bg-white border border-amber-300 rounded-lg px-4 py-3"
               />

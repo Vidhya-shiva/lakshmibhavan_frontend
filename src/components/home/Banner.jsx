@@ -14,7 +14,7 @@ const Banner = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // ✅ ENV (NO localhost fallback)
-  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE; // https://shreelakshmimithai.com
+  const IMAGE_BASE_URL = import.meta.env.VITE_API_BASE; // https://slbbsweets.com/
 
   /* =======================
      FETCH BANNERS

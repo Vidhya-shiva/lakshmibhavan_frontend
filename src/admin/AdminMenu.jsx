@@ -69,6 +69,7 @@ const AdminMenu = () => {
   const getValidImage = (img) => {
     if (!img) return null;
     if (img.startsWith("data:image")) return img;
+    if (img.startsWith("http://") || img.startsWith("https://")) return img;
     return `data:image/jpeg;base64,${img}`;
   };
 
